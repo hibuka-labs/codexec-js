@@ -31,11 +31,25 @@ pub fn render(err: &rquickjs::CaughtError<'_>) -> String {
             }
         }
         CaughtError::Value(v) => {
+            // QuickJS raises out-of-memory (and a few other engine-level
+            // failures) as a thrown *non-string* value, so the obvious
+            // `as_string()` path yields nothing. A model that reads
+            // "thrown: <thrown value>" learns nothing and retries the same
+            // allocation; these tests pin down the readable forms.
             let text = v
                 .as_string()
                 .and_then(|s| s.to_string().ok())
-                .unwrap_or_else(|| "<thrown value>".to_string());
-            format!("thrown: {text}")
+                .or_else(|| v.as_int().map(|n| n.to_string()))
+                .or_else(|| v.as_float().map(|n| n.to_string()));
+            match text {
+                Some(t) => format!("thrown: {t}"),
+                None if v.is_null() || v.is_undefined() => {
+                    // The engine's own OOM/interrupt path lands here: there is
+                    // no value to name, so say what almost always caused it.
+                    "out of memory (the cell exceeded the sandbox heap limit)".to_string()
+                }
+                None => "thrown: <a value with no text representation>".to_string(),
+            }
         }
         CaughtError::Error(e) => format!("runtime error: {e}"),
     }
@@ -44,7 +58,7 @@ pub fn render(err: &rquickjs::CaughtError<'_>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rquickjs::{CatchResultExt, CaughtError, Context, Runtime, Value};
+    use rquickjs::{CatchResultExt, Context, Runtime, Value};
 
     fn eval_err(code: &str) -> String {
         let rt = Runtime::new().unwrap();
