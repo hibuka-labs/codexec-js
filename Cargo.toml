@@ -1,0 +1,20 @@
+[package]
+name = "jsexec"
+version = "0.1.0"
+edition = "2024"
+description = "Embedded QuickJS code-cell backend: a resident JavaScript interpreter behind one tool"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/hibuka-labs/jsexec"
+readme = "README.md"
+keywords = ["agent", "codeact", "quickjs", "sandbox"]
+categories = ["development-tools"]
+
+[dependencies]
+agent-base = "0.16.2"
+rquickjs = "0.14"
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "process", "sync", "time"] }
+async-trait = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "sync", "time"] }
