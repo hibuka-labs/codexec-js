@@ -131,7 +131,17 @@ pub fn rewrite_top_level_declarations(code: &str) -> String {
                 None => true,
                 Some(&c) => !(c.is_ascii_alphanumeric() || c == b'_' || c == b'$' || c == b'.'),
             };
-            if before_ok {
+            // A `let` in a `for` / `for-in` / `for-of` head is NOT a candidate.
+            // Rewriting it to `var` silently breaks per-iteration binding:
+            //
+            //     var fns = []; for (let i = 0; i < 3; i++) fns.push(() => i);
+            //     // let -> [0, 1, 2]      var -> [3, 3, 3]
+            //
+            // Every closure would share one variable. The loop head's
+            // redeclaration risk is nil anyway, so leaving it alone costs
+            // nothing.
+            let in_loop_head = before_ok && is_loop_head(bytes, i);
+            if before_ok && !in_loop_head {
                 out.push_str(kw.1);
                 i += kw.0.len();
                 prev_sig = Some(b'r');
@@ -168,6 +178,44 @@ fn starts_keyword(bytes: &[u8], i: usize, kw: &[u8]) -> Option<()> {
             }
         }
     }
+}
+
+/// Whether a declaration at `i` sits inside a `for` / `for-in` / `for-of`
+/// head rather than in ordinary statement position.
+///
+/// The test is "is the nearest unbalanced `(` preceded by `for`": a loop head
+/// is the only place a depth-0 `(` is opened by a keyword rather than by an
+/// expression. `while` and `if` also open a paren, but a `let` inside those
+/// binds to the loop body's block, which is a real block and stays as-is.
+fn is_loop_head(bytes: &[u8], i: usize) -> bool {
+    let mut open = 0usize;
+    let mut j = i;
+    while j > 0 {
+        j -= 1;
+        match bytes[j] {
+            b')' => open += 1,
+            b'(' => {
+                if open == 0 {
+                    // The nearest unmatched `(`. Look at what precedes it.
+                    let mut k = j;
+                    while k > 0 && bytes[k - 1].is_ascii_whitespace() {
+                        k -= 1;
+                    }
+                    // Skip back over the keyword.
+                    let end = k;
+                    let mut start = end;
+                    while start > 0 && (bytes[start - 1].is_ascii_alphabetic()) {
+                        start -= 1;
+                    }
+                    let word = &bytes[start..end];
+                    return word == b"for";
+                }
+                open -= 1;
+            }
+            _ => {}
+        }
+    }
+    false
 }
 
 #[cfg(test)]
@@ -255,5 +303,47 @@ mod tests {
     fn does_not_rewrite_a_member_named_let() {
         let src = "obj.let = 1";
         assert_eq!(rewrite_top_level_declarations(src), src);
+    }
+
+    /// Rewriting a `for` head's `let` to `var` breaks per-iteration binding:
+    /// every closure ends up sharing one variable. The loop head's
+    /// redeclaration risk is nil, so leaving it alone costs nothing.
+    #[test]
+    fn leaves_for_head_let_alone() {
+        let src = "for (let i = 0; i < 3; i++) { fns.push(() => i); }";
+        assert_eq!(
+            rewrite_top_level_declarations(src),
+            src,
+            "a for-head `let` must keep its per-iteration binding"
+        );
+    }
+
+    #[test]
+    fn leaves_for_of_head_const_alone() {
+        let src = "for (const row of rows) { out.push(() => row); }";
+        assert_eq!(rewrite_top_level_declarations(src), src);
+    }
+
+    /// The head exemption must not leak past the loop: a `let` after the loop
+    /// body still gets rewritten, or the resident context would throw
+    /// `SyntaxError: redeclaration` on the model's second cell.
+    #[test]
+    fn still_rewrites_after_a_for_loop() {
+        let src = "for (let i = 0; i < 3; i++) {}\nlet total = 3";
+        assert_eq!(
+            rewrite_top_level_declarations(src),
+            "for (let i = 0; i < 3; i++) {}\nvar total = 3"
+        );
+    }
+
+    /// A `let` that merely follows a `(` opened by an expression is not a loop
+    /// head and must still be rewritten.
+    #[test]
+    fn does_not_mistake_a_call_paren_for_a_loop_head() {
+        let src = "foo(let_a = 1);\nlet b = 2";
+        assert_eq!(
+            rewrite_top_level_declarations(src),
+            "foo(let_a = 1);\nvar b = 2"
+        );
     }
 }
