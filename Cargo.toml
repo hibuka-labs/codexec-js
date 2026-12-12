@@ -18,3 +18,5 @@ async-trait = "0.1"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "sync", "time"] }
+[dev-dependencies.tokio-util]
+version = "0.7"
