@@ -1,4 +1,4 @@
-# jsexec
+# codexec-js
 
 An embedded QuickJS code-cell backend: one resident JavaScript interpreter behind
 a single `agent-base::Tool`.

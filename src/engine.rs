@@ -157,7 +157,7 @@ impl Worker {
     /// runtime — see the module docs.
     pub fn spawn(calls: Arc<dyn HostCalls>, limits: Limits) -> Result<Self, String> {
         let outer = tokio::runtime::Handle::try_current()
-            .map_err(|_| "jsexec needs a Tokio runtime".to_string())?;
+            .map_err(|_| "codexec-js needs a Tokio runtime".to_string())?;
         let shared = Arc::new(Shared {
             calls,
             outer,
@@ -172,9 +172,9 @@ impl Worker {
 
         let thread_shared = Arc::clone(&shared);
         std::thread::Builder::new()
-            .name("jsexec-worker".into())
+            .name("codexec-js-worker".into())
             .spawn(move || run_thread(thread_shared, &mut rx))
-            .map_err(|e| format!("failed to spawn jsexec worker: {e}"))?;
+            .map_err(|e| format!("failed to spawn codexec-js worker: {e}"))?;
 
         Ok(Self { tx, shared, limits })
     }
@@ -203,7 +203,7 @@ impl Worker {
             .is_err()
         {
             return CellOutput {
-                error: Some("jsexec worker is gone".into()),
+                error: Some("codexec-js worker is gone".into()),
                 elapsed: started.elapsed(),
                 ..CellOutput::default()
             };
@@ -253,7 +253,7 @@ impl Worker {
             Ok(Err(_)) => CellOutput {
                 value: None,
                 logs,
-                error: Some("jsexec worker died".into()),
+                error: Some("codexec-js worker died".into()),
                 host_calls,
                 elapsed: started.elapsed(),
             },

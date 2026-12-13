@@ -1,8 +1,8 @@
 //! Regression coverage for the spec's spike results. Every test the spec calls
 //! "verified" appears here so a future change cannot silently break it.
 
-use jsexec::engine::testing::EchoCalls;
-use jsexec::{HostCalls, Limits, Worker};
+use codexec_js::engine::testing::EchoCalls;
+use codexec_js::{HostCalls, Limits, Worker};
 use serde_json::json;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -165,7 +165,7 @@ async fn blocked_host_call_hits_the_per_call_budget_not_the_deadline_flag() {
         fn sh_run(
             &self,
             _cmd: String,
-        ) -> jsexec::futures_util_lite::BoxFuture<'static, Result<serde_json::Value, String>>
+        ) -> codexec_js::futures_util_lite::BoxFuture<'static, Result<serde_json::Value, String>>
         {
             Box::pin(async {
                 tokio::time::sleep(Duration::from_secs(3600)).await;
@@ -176,14 +176,14 @@ async fn blocked_host_call_hits_the_per_call_budget_not_the_deadline_flag() {
             &self,
             _v: serde_json::Value,
             _k: String,
-        ) -> jsexec::futures_util_lite::BoxFuture<'static, Result<serde_json::Value, String>>
+        ) -> codexec_js::futures_util_lite::BoxFuture<'static, Result<serde_json::Value, String>>
         {
             Box::pin(async { Ok(json!(null)) })
         }
         fn obs_fetch(
             &self,
             _id: String,
-        ) -> jsexec::futures_util_lite::BoxFuture<'static, Result<String, String>> {
+        ) -> codexec_js::futures_util_lite::BoxFuture<'static, Result<String, String>> {
             Box::pin(async { Ok(String::new()) })
         }
     }

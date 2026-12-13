@@ -2,7 +2,7 @@
 //! must be unchanged. A string comparison cannot show that, so these tests run
 //! the rewritten source through QuickJS and compare the result.
 
-use jsexec::rewrite::rewrite_top_level_declarations;
+use codexec_js::rewrite::rewrite_top_level_declarations;
 
 fn eval(src: &str) -> String {
     let rt = rquickjs::Runtime::new().unwrap();

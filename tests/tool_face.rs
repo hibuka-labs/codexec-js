@@ -3,8 +3,8 @@
 //! the interpreter; these prove the seam.
 
 use agent_base::Tool;
-use jsexec::engine::testing::EchoCalls;
-use jsexec::{JsCellTool, Limits};
+use codexec_js::engine::testing::EchoCalls;
+use codexec_js::{JsCellTool, Limits};
 use serde_json::json;
 use std::sync::Arc;
 

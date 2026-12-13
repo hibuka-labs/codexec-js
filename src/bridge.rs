@@ -26,7 +26,7 @@ pub struct ShOutput {
     pub code: i32,
 }
 
-/// The host application's capabilities. `jsexec` never touches the filesystem,
+/// The host application's capabilities. `codexec-js` never touches the filesystem,
 /// the network, or an approval gate itself — every effect crosses this trait,
 /// on the host's own runtime, under the host's own policy.
 pub trait HostCalls: Send + Sync + 'static {
