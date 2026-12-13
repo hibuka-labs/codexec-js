@@ -298,10 +298,11 @@ async fn a_fast_cells_expired_timer_does_not_kill_the_next_cell() {
     // Let that timer fire while nothing is running.
     tokio::time::sleep(Duration::from_millis(220)).await;
 
-    // Cell 2 must start with a clean slate. A short loop keeps it well inside
-    // its own budget, so any abort here can only have come from cell 1.
+    // Cell 2 must start with a clean slate. Its script bounds ITSELF by wall
+    // clock, so it ends well inside the budget on any machine — any abort
+    // here can only have come from cell 1.
     let out = w
-        .eval("var acc = 0; for (var i = 0; i < 1e5; i++) { acc += 1 } acc > 0".to_string())
+        .eval("var acc = 0, i = 0; var t0 = Date.now(); while (true) { acc += 1; i += 1; if (Date.now() - t0 >= 50) { break } } acc > 0".to_string())
         .await;
     assert_eq!(
         out.error, None,
