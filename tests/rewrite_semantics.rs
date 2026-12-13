@@ -19,7 +19,8 @@ fn eval(src: &str) -> String {
                         "String((() => {{ {} }})())",
                         rewrite_top_level_declarations(src)
                     );
-                    c.eval::<String, _>(code).unwrap_or_else(|e| format!("ERROR: {e}"))
+                    c.eval::<String, _>(code)
+                        .unwrap_or_else(|e| format!("ERROR: {e}"))
                 })
             }
         }
@@ -79,7 +80,8 @@ fn unrewritten_top_level_let_redeclaration_really_throws() {
         ctx.eval::<(), _>("let x = 1").unwrap();
         let err = ctx.eval::<(), _>("let x = 2").unwrap_err();
         assert!(
-            format!("{err}").contains("Exception") || format!("{err}").to_lowercase().contains("error"),
+            format!("{err}").contains("Exception")
+                || format!("{err}").to_lowercase().contains("error"),
             "expected a redeclaration failure, got: {err}"
         );
     });

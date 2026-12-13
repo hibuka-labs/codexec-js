@@ -225,9 +225,7 @@ impl Worker {
         // at all (neither L1 nor L2 could reach it).
         let result = tokio::time::timeout(self.limits.cell_timeout, reply_rx).await;
 
-        let logs = std::mem::take(
-            &mut *self.shared.logs.lock().unwrap_or_else(|e| e.into_inner()),
-        );
+        let logs = std::mem::take(&mut *self.shared.logs.lock().unwrap_or_else(|e| e.into_inner()));
         let host_calls = self
             .shared
             .host_calls
@@ -399,10 +397,7 @@ fn install_globals(ctx: &rquickjs::Ctx<'_>, shared: &Arc<Shared>) -> rquickjs::R
     ctx.globals().set(
         "__log",
         Function::new(ctx.clone(), move |line: String| {
-            s.logs
-                .lock()
-                .unwrap_or_else(|e| e.into_inner())
-                .push(line);
+            s.logs.lock().unwrap_or_else(|e| e.into_inner()).push(line);
         })?,
     )?;
 
@@ -463,7 +458,11 @@ pub mod testing {
             })
         }
 
-        fn obs_emit(&self, value: Value, _kind: String) -> BoxFuture<'static, Result<Value, String>> {
+        fn obs_emit(
+            &self,
+            value: Value,
+            _kind: String,
+        ) -> BoxFuture<'static, Result<Value, String>> {
             Box::pin(async move { Ok(serde_json::json!({ "echoed": value })) })
         }
 
@@ -532,6 +531,10 @@ mod tests {
             value: Some(serde_json::json!("plain text")),
             ..CellOutput::default()
         };
-        assert!(out.render().contains("result:\nplain text\n"), "{}", out.render());
+        assert!(
+            out.render().contains("result:\nplain text\n"),
+            "{}",
+            out.render()
+        );
     }
 }

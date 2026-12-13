@@ -52,9 +52,9 @@ pub fn dispatch(
             let cmd = match parsed.as_str() {
                 Some(s) => s.to_string(),
                 None => {
-                    return Box::pin(
-                        async move { Err("sh.run(cmd) expects one string argument".to_string()) },
-                    );
+                    return Box::pin(async move {
+                        Err("sh.run(cmd) expects one string argument".to_string())
+                    });
                 }
             };
             Box::pin(async move { calls.sh_run(cmd).await })
@@ -77,14 +77,12 @@ pub fn dispatch(
             let id = match parsed.as_str() {
                 Some(s) => s.to_string(),
                 None => {
-                    return Box::pin(
-                        async move { Err("obs.fetch(id) expects one string argument".to_string()) },
-                    );
+                    return Box::pin(async move {
+                        Err("obs.fetch(id) expects one string argument".to_string())
+                    });
                 }
             };
-            Box::pin(async move {
-                calls.obs_fetch(id).await.map(Value::String)
-            })
+            Box::pin(async move { calls.obs_fetch(id).await.map(Value::String) })
         }
         other => {
             let other = other.to_string();

@@ -43,7 +43,10 @@ async fn state_survives_across_cells() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn top_level_let_survives_and_redeclares_cleanly() {
     let w = worker();
-    assert_eq!(w.eval("let x = 1; x".to_string()).await.value, Some(json!(1)));
+    assert_eq!(
+        w.eval("let x = 1; x".to_string()).await.value,
+        Some(json!(1))
+    );
     // The rewriter turns this into `var`, so redeclaration is legal.
     let out = w.eval("let x = 2; x".to_string()).await;
     assert_eq!(out.error, None, "{:?}", out.error);
@@ -93,7 +96,11 @@ async fn obs_round_trips() {
         .eval(r#"JSON.stringify(obs.emit({a:1})) + "|" + obs.fetch("art_1")"#.to_string())
         .await;
     assert_eq!(out.error, None, "{:?}", out.error);
-    let text = out.value.as_ref().and_then(|v| v.as_str()).unwrap_or_default();
+    let text = out
+        .value
+        .as_ref()
+        .and_then(|v| v.as_str())
+        .unwrap_or_default();
     assert!(text.contains("echoed"), "{text}");
     assert!(text.contains("body of art_1"), "{text}");
 }
@@ -106,7 +113,9 @@ async fn unknown_host_call_is_an_error_not_a_crash() {
     // bare comparison (`__host_call2 === undefined`) is a `ReferenceError` in
     // any conformant engine, because reading an undeclared identifier throws
     // rather than yielding `undefined`.
-    let out = w.eval("typeof __host_call2 === 'undefined'".to_string()).await;
+    let out = w
+        .eval("typeof __host_call2 === 'undefined'".to_string())
+        .await;
     assert_eq!(out.value, Some(json!(true)));
 
     // The bare reference is still a reportable error, not a crash.
@@ -125,7 +134,10 @@ async fn unknown_host_call_is_an_error_not_a_crash() {
     let env = env.value.expect("envelope");
     assert_eq!(env["ok"], json!(false), "{env}");
     assert!(
-        env["error"].as_str().unwrap_or_default().contains("unknown host call"),
+        env["error"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("unknown host call"),
         "{env}"
     );
 }

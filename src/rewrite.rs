@@ -282,13 +282,19 @@ mod tests {
         // After an identifier, `/` is division; the second line is a real
         // top-level declaration and must be rewritten.
         let src = "var q = 10 / 2;\nlet r = q";
-        assert_eq!(rewrite_top_level_declarations(src), "var q = 10 / 2;\nvar r = q");
+        assert_eq!(
+            rewrite_top_level_declarations(src),
+            "var q = 10 / 2;\nvar r = q"
+        );
     }
 
     #[test]
     fn rewrites_after_a_closing_brace() {
         let src = "function f() {}\nlet a = 1";
-        assert_eq!(rewrite_top_level_declarations(src), "function f() {}\nvar a = 1");
+        assert_eq!(
+            rewrite_top_level_declarations(src),
+            "function f() {}\nvar a = 1"
+        );
     }
 
     #[test]

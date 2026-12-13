@@ -13,10 +13,7 @@ pub fn render(err: &rquickjs::CaughtError<'_>) -> String {
         CaughtError::Exception(ex) => {
             let name = ex.as_object().get::<_, String>("name").unwrap_or_default();
             let message = ex.message().unwrap_or_default();
-            let stack = ex
-                .as_object()
-                .get::<_, String>("stack")
-                .unwrap_or_default();
+            let stack = ex.as_object().get::<_, String>("stack").unwrap_or_default();
             let head = stack
                 .lines()
                 .find(|l| !l.trim().is_empty())

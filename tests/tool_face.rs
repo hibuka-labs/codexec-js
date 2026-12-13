@@ -52,14 +52,19 @@ async fn a_call_returns_the_rendered_observation() {
         })
         .collect::<Vec<_>>()
         .join("");
-    assert!(text.contains("2"), "expected the completion value, got: {text}");
+    assert!(
+        text.contains("2"),
+        "expected the completion value, got: {text}"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn state_survives_across_tool_calls_in_one_session() {
     let t = tool();
     let c = ctx(7);
-    t.call(&json!({ "code": "var kept = 41" }), &c).await.expect("first");
+    t.call(&json!({ "code": "var kept = 41" }), &c)
+        .await
+        .expect("first");
     let out = t
         .call(&json!({ "code": "kept + 1" }), &c)
         .await
