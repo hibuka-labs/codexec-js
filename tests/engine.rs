@@ -235,18 +235,44 @@ async fn two_workers_do_not_share_state() {
 async fn two_workers_run_concurrently() {
     let a = worker();
     let b = worker();
+
+    // The baseline: the SAME two evals, run one after the other. Measured
+    // here, on this machine, in this run — so the comparison below does not
+    // depend on how fast the host is. A fixed millisecond threshold cannot
+    // work: one `sh -c "sleep 0.12"` costs ~135 ms on a laptop and ~240 ms
+    // on a loaded CI runner, so a hard 220 ms limit passes on the laptop and
+    // fails on the runner even when the workers DID run in parallel.
+    let serial_started = Instant::now();
+    let sa = a
+        .eval(r#"sh.run("sleep 0.12; echo a").stdout.trim()"#.to_string())
+        .await;
+    let sb = b
+        .eval(r#"sh.run("sleep 0.12; echo b").stdout.trim()"#.to_string())
+        .await;
+    let serial = serial_started.elapsed();
+    assert_eq!(sa.value, Some(json!("a")));
+    assert_eq!(sb.value, Some(json!("b")));
+
+    // Now the same two, in parallel.
     let started = Instant::now();
     let (ra, rb) = tokio::join!(
         a.eval(r#"sh.run("sleep 0.12; echo a").stdout.trim()"#.to_string()),
         b.eval(r#"sh.run("sleep 0.12; echo b").stdout.trim()"#.to_string()),
     );
+    let parallel = started.elapsed();
     assert_eq!(ra.value, Some(json!("a")));
     assert_eq!(rb.value, Some(json!("b")));
-    // Serialized would be ~240ms.
+
+    // The property under test is PARALLELISM, not a stopwatch reading:
+    // running the two together must beat running them one after the other by
+    // a clear margin. Concurrent takes about ONE call (half the serial
+    // time); serialized takes TWO. The limit sits at two thirds — well
+    // above the concurrent half, well below the serialized whole — so it
+    // holds on any host speed while still failing hard if the workers had
+    // really been serialized.
     assert!(
-        started.elapsed() < Duration::from_millis(220),
-        "{:?}",
-        started.elapsed()
+        parallel * 3 < serial * 2,
+        "the two workers did not run concurrently: parallel {parallel:?} vs serial {serial:?}"
     );
 }
 
