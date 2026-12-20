@@ -92,7 +92,7 @@ pub struct JsCellTool {
 impl JsCellTool {
     /// Build the tool under the default name `code_cell`.
     pub fn new(calls: Arc<dyn HostCalls>, limits: Limits) -> Self {
-        Self::with_name("code_cell", calls, limits)
+        Self::with_name("Cell", calls, limits)
     }
 
     /// Build the tool under an explicit name (hosts that already own `code_cell`).
@@ -193,7 +193,7 @@ mod tests {
         assert_eq!(schema["type"], json!("object"));
         assert_eq!(schema["required"], json!(["code"]));
         assert_eq!(schema["properties"]["code"]["type"], json!("string"));
-        assert_eq!(tool.name(), "code_cell");
+        assert_eq!(tool.name(), "Cell");
     }
 
     #[test]
