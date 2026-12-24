@@ -25,9 +25,13 @@ fn tool() -> JsCellTool {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn the_tool_is_named_code_cell_and_describes_itself() {
+async fn the_tool_is_named_cell_and_describes_itself() {
     let t = tool();
-    assert_eq!(t.name(), "code_cell");
+    // The wire name is `Cell`, not `code_cell`: the PascalCase wave renamed
+    // every tool of the four-organ face (Read / Edit / Shell / Cell), and
+    // agent-works' own `TOOL_NAME` says the same. A stale expectation here
+    // reads as "the product renamed the tool back" — it did not.
+    assert_eq!(t.name(), "Cell");
     // The description is the whole teaching surface; the negative list is what
     // keeps a model from reaching for fetch/require/process.
     let d = t.description();
