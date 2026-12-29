@@ -10,7 +10,7 @@ keywords = ["agent", "codeact", "quickjs", "sandbox"]
 categories = ["development-tools"]
 
 [dependencies]
-agent-base = "0.16.4"
+agent-base = "0.17.0"
 rquickjs = "0.14"
 serde_json = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "process", "sync", "time"] }
