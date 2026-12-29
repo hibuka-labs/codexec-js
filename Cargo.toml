@@ -1,6 +1,6 @@
 [package]
 name = "codexec-js"
-version = "0.7"
+version = "0.2.0"
 edition = "2024"
 description = "Embedded QuickJS code-cell backend: a resident JavaScript interpreter behind one tool"
 license = "MIT OR Apache-2.0"
@@ -18,4 +18,4 @@ async-trait = "0.1"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "sync", "time"] }
-tokio-util = { version = "0.7", features = ["sync"] }
+tokio-util = "0.7"
